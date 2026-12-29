@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Main 2027 Revision Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:18px;
+  font-family:Arial,sans-serif;
+  background:#101827;color:white;
+}
+.container{max-width:950px;margin:auto}
+header,.card{
+  background:#1b2940;padding:20px;
+  border-radius:14px;margin-bottom:18px;
+}
+h1{color:#65e6ae}
+h2{color:#78b7ff}
+p{color:#b9c8dc}
+button,select,input,textarea{
+  padding:10px;border-radius:8px;border:none;
+  margin:5px 0;font-size:14px;
+}
+button{background:#65e6ae;color:#102018;font-weight:bold;cursor:pointer}
+select,input,textarea{background:#263750;color:white}
+textarea{width:100%;min-height:75px}
+.progress{
+  height:12px;background:#34445d;
+  border-radius:20px;overflow:hidden;margin:12px 0;
+}
+.progress div{
+  height:100%;width:0%;background:#65e6ae;
+}
+.task{
+  display:flex;gap:10px;align-items:center;
+  padding:10px;border-bottom:1px solid #34445d;
+}
+.task input{accent-color:#65e6ae}
+.task.done span{text-decoration:line-through;color:#91a4bc}
+.day{
+  background:#263750;padding:12px;
+  margin:7px 0;border-radius:9px;
+}
+.day strong{color:#65e6ae}
+.small{font-size:13px;color:#a9bad0}
+.error-item{padding:10px;border-bottom:1px solid #34445d}
+@media(max-width:600px){
+ body{padding:10px}
+ header,.card{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>JEE MAIN JANUARY 2027</h1>
+<h2>Personal Revision Dashboard</h2>
+<p>Physics + Chemistry + Mathematics</p>
+<p>29 December 2026 – 19 January 2027</p>
+<p>Daily target: 8–10 hours | 70 Questions</p>
+</header>
+
+<div class="card">
+<h2>Overall Progress</h2>
+<h1 id="percent">0%</h1>
+<div class="progress"><div id="overallBar"></div></div>
+<p id="count">0 tasks completed</p>
+</div>
+
+<div class="card">
+<h2>Daily Chapter Planner</h2>
+<select id="daySelect" onchange="render()"></select>
+<div id="chapter"></div>
+</div>
+
+<div class="card">
+<h2>Daily Checklist</h2>
+<div class="progress"><div id="dayBar"></div></div>
+<p id="dayCount">0/9 completed</p>
+<div id="tasks"></div>
+<h3>Daily Notes</h3>
+<textarea id="notes" placeholder="Write weak topics and important points..." oninput="saveNotes()"></textarea>
+</div>
+
+<div class="card">
+<h2>Daily Question Targets</h2>
+<p>Physics: 25 questions</p>
+<p>Chemistry: 25 questions</p>
+<p>Mathematics: 20 questions</p>
+<h3>Total: 70 questions/day</h3>
+<p class="small">Quality and analysis matter more than question count.</p>
+</div>
+
+<div class="card">
+<h2>Mock Test Tracker</h2>
+<div id="mocks"></div>
+</div>
+
+<div class="card">
+<h2>JEE Error Book</h2>
+<select id="subject">
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Mathematics</option>
+</select>
+<input id="topic" placeholder="Chapter name">
+<select id="mistake">
+<option>Conceptual Error</option>
+<option>Formula Forgotten</option>
+<option>Calculation Error</option>
+<option>Time Management</option>
+</select>
+<textarea id="correction" placeholder="Write the correct approach..."></textarea>
+<button onclick="addError()">Add Mistake</button>
+<div id="errors"></div>
+</div>
+
+<div class="card">
+<h2>Daily Study Timetable</h2>
+<p>7:00 – 9:00 AM: Physics</p>
+<p>9:30 – 11:30 AM: Chemistry</p>
+<p>12:00 – 2:30 PM: Mathematics</p>
+<p>3:30 – 5:00 PM: Mixed Practice</p>
+<p>6:00 – 7:00 PM: Error Analysis</p>
+<p class="small">Adjust timings to your routine. Take breaks and sleep adequately.</p>
+</div>
+
+<div class="card">
+<button onclick="exportData()">Export Progress</button>
+<button onclick="resetData()">Reset Progress</button>
+<p class="small">Progress is saved in your browser using localStorage.</p>
+</div>
+
+</div>
+
+<script>
+const plans=[
+["29 Dec","Units, Dimensions, Errors, Kinematics","Mole Concept, Atomic Structure","Basic Maths, Quadratic, Sequence & Series"],
+["30 Dec","Laws of Motion, Work Energy Power","Periodic Table, Chemical Bonding","Sets, Relations & Functions"],
+["31 Dec","Circular Motion, COM, Rotation","Thermodynamics, Chemical Equilibrium","Trigonometry, Complex Numbers"],
+["1 Jan","Gravitation, Properties of Matter","Ionic Equilibrium, Redox","Binomial, Permutations & Combinations"],
+["2 Jan","Thermal Physics, Kinetic Theory","Solutions, Electrochemistry","Matrices, Determinants"],
+["3 Jan","SHM, Waves","Chemical Kinetics, Coordination","Straight Lines, Circles"],
+["4 Jan","Electrostatics","Periodicity, Chemical Bonding Revision","Limits, Continuity, Differentiability"],
+["5 Jan","Capacitance, Current Electricity","GOC, Isomerism","Differentiation, AOD"],
+["6 Jan","Moving Charges, Magnetism","Hydrocarbons","Integration"],
+["7 Jan","EMI, Alternating Current","Haloalkanes, Haloarenes","Area Under Curves, Differential Equations"],
+["8 Jan","Ray Optics, Wave Optics","Alcohols, Phenols, Ethers","Vectors, 3D Geometry"],
+["9 Jan","Dual Nature, Atoms, Nuclei","Aldehydes, Ketones, Carboxylic Acids","Probability, Statistics"],
+["10 Jan","Semiconductors, Experimental Skills","Amines, Biomolecules","Conic Sections"],
+["11 Jan","Physics Formula Revision, Weak Chapters","Chemistry NCERT Revision","Maths Weak Chapters"],
+["12 Jan","FULL MOCK TEST 1 + Analysis","Mock Analysis","Mock Analysis"],
+["13 Jan","Weak Physics Revision","Chemistry NCERT + Reactions","Maths Timed Practice"],
+["14 Jan","FULL MOCK TEST 2 + Analysis","Mock Analysis","Mock Analysis"],
+["15 Jan","Wrong Physics PYQs","Wrong Chemistry PYQs","Wrong Maths PYQs"],
+["16 Jan","FULL MOCK TEST 3 + Analysis","Mock Analysis","Mock Analysis"],
+["17 Jan","FULL MOCK TEST 4 + Analysis","Mock Analysis","Mock Analysis"],
+["18 Jan","Physics Formulas + PYQs","NCERT Chemistry","Selected Maths PYQs"],
+["19 Jan","Light Physics Revision","Chemistry Reaction Sheet","Error Notebook + Rest"]
+];
+
+const dailyTasks=[
+"Revise Physics concepts and formulas",
+"Complete Physics PYQs",
+"Revise Chemistry NCERT and concepts",
+"Complete Chemistry PYQs",
+"Revise Mathematics concepts",
+"Complete Mathematics PYQs",
+"Complete timed mixed question practice",
+"Update JEE Error Book",
+"Reattempt previous mistakes"
+];
+
+let data=JSON.parse(localStorage.getItem("jeeTracker")||"{}");
+data.checks=data.checks||{};
+data.notes=data.notes||{};
+data.mocks=data.mocks||{};
+data.errors=data.errors||[];
+
+const select=document.getElementById("daySelect");
+plans.forEach((p,i)=>{
+let option=document.createElement("option");
+option.value=i;
+option.textContent=p[0];
+select.appendChild(option);
+});
+
+function save(){
+localStorage.setItem("jeeTracker",JSON.stringify(data));
+render();
+}
+
+function render(){
+let i=Number(select.value);
+let p=plans[i];
+
+document.getElementById("chapter").innerHTML=`
+<div class="day"><strong>Physics:</strong> ${p[1]}</div>
+<div class="day"><strong>Chemistry:</strong> ${p[2]}</div>
+<div class="day"><strong>Mathematics:</strong> ${p[3]}</div>`;
+
+let html="";
+let done=0;
+
+dailyTasks.forEach((t,j)=>{
+let checked=!!data.checks[i+"_"+j];
+if(checked)done++;
+
+html+=`
+<div class="task ${checked?"done":""}">
+<input type="checkbox" ${checked?"checked":""}
+onchange="toggle(${i},${j},this.checked)">
+<span>${t}</span>
+</div>`;
+});
+
+document.getElementById("tasks").innerHTML=html;
+document.getElementById("dayBar").style.width=(done/9*100)+"%";
+document.getElementById("dayCount").textContent=done+"/9 completed";
+
+document.getElementById("notes").value=data.notes[i]||"";
+
+let total=plans.length*9;
+let completed=Object.values(data.checks).filter(Boolean).length;
+let percent=Math.round(completed/total*100);
+
+document.getElementById("percent").textContent=percent+"%";
+document.getElementById("overallBar").style.width=percent+"%";
+document.getElementById("count").textContent=
+completed+" / "+total+" tasks completed";
+
+renderMocks();
+renderErrors();
+}
+
+function toggle(i,j,value){
+data.checks[i+"_"+j]=value;
+save();
+}
+
+function saveNotes(){
+data.notes[select.value]=document.getElementById("notes").value;
+localStorage.setItem("jeeTracker",JSON.stringify(data));
+}
+
+function renderMocks(){
+let dates=["12 Jan","14 Jan","16 Jan","17 Jan"];
+let html="";
+dates.forEach((d,i)=>{
+html+=`
+<div class="task">
+<input type="checkbox" ${data.mocks[i]?"checked":""}
+onchange="data.mocks[${i}]=this.checked;save()">
+<span>Mock Test ${i+1} – ${d} – ${data.mocks[i]?"Completed":"Pending"}</span>
+</div>`;
+});
+document.getElementById("mocks").innerHTML=html;
+}
+
+function addError(){
+let topic=document.getElementById("topic").value.trim();
+let correction=document.getElementById("correction").value.trim();
+
+if(!topic||!correction){
+alert("Enter chapter and correction first.");
+return;
+}
+
+data.errors.push({
+subject:document.getElementById("subject").value,
+topic:topic,
+mistake:document.getElementById("mistake").value,
+correction:correction
+});
+
+document.getElementById("topic").value="";
+document.getElementById("correction").value="";
+save();
+}
+
+function renderErrors(){
+let html="";
+data.errors.forEach((e,i)=>{
+html+=`
+<div class="error-item">
+<strong>${e.subject} – ${e.topic}</strong>
+<p>${e.mistake}</p>
+<p>${e.correction}</p>
+<button onclick="deleteError(${i})">Delete</button>
+</div>`;
+});
+document.getElementById("errors").innerHTML=html;
+}
+
+function deleteError(i){
+data.errors.splice(i,1);
+save();
+}
+
+function exportData(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="JEE-2027-Progress.json";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function resetData(){
+if(confirm("Are you sure you want to reset all progress?")){
+data={checks:{},notes:{},mocks:{},errors:[]};
+save();
+}
+}
+
+render();
+</script>
+</body>
+</html>
